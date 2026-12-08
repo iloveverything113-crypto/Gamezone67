@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameZone 67</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d1b;color:#f4f6ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:42px 16px;background:linear-gradient(135deg,#17104a,#073b55)}
+h1{font-size:clamp(2.2rem,8vw,4rem);margin:0;color:#70f4ff;text-shadow:0 0 18px #00bcd4}
+header p{color:#d4ddff}.wrap{max-width:950px;margin:auto;padding:22px}
+.search{width:100%;padding:14px;border-radius:12px;border:1px solid #536080;background:#151d33;color:white;font-size:16px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#151d33;border:1px solid #34415f;border-radius:16px;padding:20px}
+.card h2{margin-top:0}.card p{color:#c4cbe0}
+a,button{display:inline-block;background:#6558ff;color:white;text-decoration:none;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer}
+button:hover,a:hover{filter:brightness(1.15)}.game{margin-top:22px}.muted{color:#aab4d0}
+#board{display:grid;grid-template-columns:repeat(3,70px);gap:7px;margin:12px 0}
+.cell{height:70px;font-size:25px;background:#273451}
+</style>
+</head>
+<body>
+<header><h1>GAMEZONE 67</h1><p>Your place to play, chill, and have fun 🎮</p></header>
+<main class="wrap">
+<input id="search" class="search" placeholder="Search games..." aria-label="Search games">
+<div class="grid" id="cards">
+<section class="card" data-name="roblox"><h2>Roblox</h2><p>Jump into millions of experiences.</p><a href="https://www.roblox.com/" target="_blank" rel="noopener">Play Roblox</a></section>
+<section class="card" data-name="youtube"><h2>YouTube</h2><p>Watch gaming videos and creators.</p><a href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube</a></section>
+<section class="card" data-name="click rush"><h2>Click Rush</h2><p>Click as many times as you can in 10 seconds.</p><button onclick="startRush()">Start Click Rush</button><p id="rush">Score: 0</p></section>
+<section class="card" data-name="tic tac toe"><h2>Tic-Tac-Toe</h2><p>Play a quick game against a friend.</p><div id="board"></div><p id="status">Your turn: X</p><button onclick="resetBoard()">Restart</button></section>
+<section class="card" data-name="reaction test"><h2>Reaction Test</h2><p>Tap the button when it turns green.</p><button id="react" onclick="reaction()">Start test</button><p id="reactionResult"></p></section>
+<section class="card" data-name="memory match"><h2>Memory Match</h2><p>Find matching pairs in this mini game.</p><button onclick="memoryGame()">Start Memory Match</button><p id="memory"></p></section>
+</div>
+<p class="muted">GameZone 67 • Have fun and play responsibly.</p>
+</main>
+<script>
+document.getElementById('search').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll('#cards .card').forEach(c=>c.style.display=c.dataset.name.includes(q)?'':'none');
+});
+let score=0,remaining=0,rushTimer;
+function startRush(){clearInterval(rushTimer);score=0;remaining=10;const out=document.getElementById('rush');out.textContent='Score: 0 | Time: 10';rushTimer=setInterval(()=>{remaining--;out.textContent=`Score: ${score} | Time: ${remaining}`;if(remaining<=0){clearInterval(rushTimer);out.textContent=`Time's up! Final score: ${score}`}},1000);document.querySelector('[data-name="click rush"] button').onclick=()=>{if(remaining>0){score++;out.textContent=`Score: ${score} | Time: ${remaining}`}}}
+let cells=Array(9).fill(''),turn='X',finished=false;
+function draw(){const b=document.getElementById('board');b.innerHTML='';cells.forEach((v,i)=>{let x=document.createElement('button');x.className='cell';x.textContent=v;x.onclick=()=>move(i);b.appendChild(x)});document.getElementById('status').textContent=finished?'Game over — restart to play again.':`Your turn: ${turn}`}
+function move(i){if(cells[i]||finished)return;cells[i]=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(wins.some(w=>w.every(n=>cells[n]===turn))){finished=true;document.getElementById('status').textContent=turn+' wins!'}else if(cells.every(Boolean)){finished=true;document.getElementById('status').textContent='It is a tie!'}else turn=turn==='X'?'O':'X';draw()}
+function resetBoard(){cells=Array(9).fill('');turn='X';finished=false;draw()}resetBoard();
+let reactionReady=false,reactionStart=0,reactionTimeout;
+function reaction(){const b=document.getElementById('react'),r=document.getElementById('reactionResult');if(b.dataset.waiting==='yes'){clearTimeout(reactionTimeout);b.dataset.waiting='';b.style.background='#6558ff';b.textContent='Start test';r.textContent='Too soon! Try again.';return}if(reactionReady){r.textContent=`Your reaction time: ${Date.now()-reactionStart} ms`;reactionReady=false;b.textContent='Start test';b.style.background='#6558ff';return}r.textContent='Wait for green...';b.textContent='Wait...';b.style.background='#a34b4b';b.dataset.waiting='yes';reactionTimeout=setTimeout(()=>{b.dataset.waiting='';b.style.background='#20a45a';b.textContent='TAP NOW!';reactionReady=true;reactionStart=Date.now()},1200+Math.random()*2500)}
+function memoryGame(){let vals=['🍕','🚀','🐱','🎮','🍕','🚀','🐱','🎮'];vals.sort(()=>Math.random()-.5);let first=null,lock=false,found=0,area=document.getElementById('memory');area.innerHTML='';vals.forEach(v=>{let b=document.createElement('button');b.textContent='❔';b.style.margin='4px';b.onclick=()=>{if(lock||b.dataset.open==='1')return;b.textContent=v;b.dataset.open='1';if(!first){first={b,v};return}if(first.v===v){found+=2;first=null;if(found===8)area.insertAdjacentText('beforeend',' You matched them all! 🎉')}else{lock=true;let prev=first.b;first=null;setTimeout(()=>{prev.textContent='❔';b.textContent='❔';prev.dataset.open='';b.dataset.open='';lock=false},700)}};area.appendChild(b)})}
+</script>
+</body>
+</html>
